@@ -320,7 +320,7 @@ D.tpl=D.tpl||tplDef();D.meta.tv=TPLV;save()})();
 (function(){let ch=0;D.memos.forEach(m=>{if(!m.snap){m.snap=mkSnap(m);ch=1}});if(ch)save()})();
 
 /* Раздел «Услуги»: списки брендов и вариантов завивки */
-const LS=[['brands','Мои бренды','Названия появляются галочками в поле «Состав» у завивки, ухода и окрашивания. Кнопка «Другое» остаётся всегда.','Название бренда'],['kinds','Виды завивки','Список для поля «Вид завивки».','Например: Био'],['tools','Инструменты для завивки','Список для поля «Инструменты».','Например: Коклюшки']];
+const LS=[['brands','Мои бренды','Названия появляются галочками в поле «Состав» у завивки и ухода. Кнопка «Другое» остаётся всегда.','Название бренда'],['kinds','Виды завивки','Список для поля «Вид завивки».','Например: Био'],['tools','Инструменты для завивки','Список для поля «Инструменты».','Например: Коклюшки'],['dyes','Виды окрашивания','Список для поля «Вид окрашивания». Кнопка «Другое» остаётся всегда: по ней можно вписать своё.','Например: Корни']];
 function lrow(k,i,v,ph){return `<div class="tp lr"><input data-l="${k}" value="${E(v)}" placeholder="${ph}"><div class="tpb"><button class="ib" aria-label="Выше" title="Выше" onclick="lup('${k}',${i})">${IC_UP}</button><button class="ib" aria-label="Ниже" title="Ниже" onclick="ldn('${k}',${i})">${IC_DN}</button><button class="ib" aria-label="Удалить" title="Удалить" onclick="ldel('${k}',${i})">${IC_DEL}</button></div></div>`}
 function vSvc(){const plus='<svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>';
 return `<div class="eyebrow">Для записи визитов</div><h1>Услуги</h1><p class="mut" style="max-width:560px">Здесь мастер сам ведёт списки, из которых отмечает галочками при записи визита. Если убрать пункт из списка, в уже записанных визитах он останется.</p>`+
@@ -359,7 +359,7 @@ function tup(k,id){tcol();const a=D.tpl[k],i=a.findIndex(x=>x.id==id);if(i>0){co
 function tsv(){tcol();const t=D.tpl;t.nots=t.nots.filter(n=>n.t.trim());t.steps=t.steps.filter(n=>n.t.trim()||n.h.trim());save();trr();toast('Шаблоны сохранены')}
 
 function go(v){
- if(!D.tpl)D.tpl=tplDef();if(!D.lists)D.lists=listsDef();
+ if(!D.tpl)D.tpl=tplDef();{const d0=listsDef();D.lists=D.lists||{};Object.keys(d0).forEach(k=>{if(!Array.isArray(D.lists[k]))D.lists[k]=d0[k]});if(D.lists.dyes.join('|')=='Корни|Ровный тон|Тонирование|Сложное окрашивание|Контуринг')D.lists.dyes=d0.dyes}
  if(v=='client'&&!D.clients.some(c=>c.id==CC))v='clients';
 if(v=='rem'&&!D.clients.some(c=>SEL.has(c.id)))v='mail';
   CV=v;if(v=='cats')DR=DR||[];
@@ -466,10 +466,10 @@ function xm(id,back){ask('Удалить памятку?',()=>{D.memos=D.memos.f
 /* Карточка клиента и журнал визитов */
 const SV=['Завивка','Уход','Окрашивание','Стрижка','Консультация'],
 /* Бренды и варианты для завивки хранятся в D.lists и меняются в разделе «Услуги» */
-/* Поля услуг: t = текст, c = галочки из списка, b = галочки брендов + «Другое» с полем для ввода */
+/* Поля услуг: t = текст, c = галочки из списка, b = галочки брендов + «Другое» с полем для ввода, o = галочки из списка + «Другое» с полем для ввода */
 FD={'Завивка':[['kind','Вид завивки','c','kinds'],['comp','Состав','b'],['tools','Инструменты','c','tools'],['size','Размер','t'],['time','Время выдержки','t']],
 'Уход':[['what','Что сделано','t'],['comp','Состав','b']],
-'Окрашивание':[['comp','Состав','b']],
+'Окрашивание':[['kind','Вид окрашивания','o','dyes']],
 'Стрижка':[['what','Что сделано (форма, длина)','t']],
 'Консультация':[['what','Что обсудили','t']]},
 RT=[['','—'],['5','5 — отлично'],['4','4 — хорошо'],['3','3 — средне'],['2','2 — плохо'],['1','1 — очень плохо']],
@@ -528,16 +528,16 @@ $('#dg').innerHTML=`<h2>${id?'Изменить':'Новый'} визит</h2><la
 function tg(x,on){if(on){V.nov=false;const e=$('#nv');if(e)e.checked=false;tnb(false)}V.svcs=on?[...V.svcs,x]:V.svcs.filter(y=>y!=x);vf()}
 function tnb(on){const b=$('#sb');if(b&&b.lastChild)b.lastChild.textContent=on?'К памятке':'Сохранить'}
 function tn(on){V.nov=on;if(on){V.svcs=[];document.querySelectorAll('#svl input').forEach(i=>i.checked=false);vf()}tnb(on)}
-function listsDef(){return{brands:['Бренд 1','Бренд 2','Бренд 3'],kinds:['Био','Классическое','Корейское (холодное)'],tools:['Коклюшки','Бумеранги']}}
+function listsDef(){return{brands:['Бренд 1','Бренд 2','Бренд 3'],kinds:['Био','Классическое','Корейское (холодное)'],tools:['Коклюшки','Бумеранги'],dyes:['Корни','Ровный тон / тонирование','Сложное окрашивание','Контуринг']}}
 function fopt(x,k){const f=FD[x].find(a=>a[0]==k),b=f[2]=='b'?D.lists.brands:D.lists[f[3]]||[];V.ox=V.ox||{};const key=x+'|'+k;
 if(!(key in V.ox)){const c=(V.f[x]||{})[k];V.ox[key]=(Array.isArray(c)?c:[]).filter(n=>n!='Другое'&&!b.includes(n))}
-return f[2]=='b'?[...b,...V.ox[key],'Другое']:[...b,...V.ox[key]]}
+return f[2]=='b'||f[2]=='o'?[...b,...V.ox[key],'Другое']:[...b,...V.ox[key]]}
 function fs(x,k,val){(V.f[x]=V.f[x]||{})[k]=val}
 function fc(x,k,i,on){const o=(V.f[x]=V.f[x]||{}),n=fopt(x,k)[i];let a=Array.isArray(o[k])?o[k]:[];a=on?[...a.filter(y=>y!=n),n]:a.filter(y=>y!=n);o[k]=a;if(n=='Другое')vf()}
 function fld(x,f){const [k,l,ty]=f,o=V.f[x]||{};
 if(ty=='t')return `<label>${l}</label><input value="${E(o[k])}" oninput="fs('${x}','${k}',this.value)">`;
 const sel=Array.isArray(o[k])?o[k]:[],ls=fopt(x,k);
-return `<label>${l}</label><div style="display:grid;gap:8px">${ls.map((n,i)=>`<label class="pi"><input type="checkbox" ${sel.includes(n)?'checked':''} onchange="fc('${x}','${k}',${i},this.checked)"><b>${E(n)}</b></label>`).join('')}</div>`+(ty=='b'&&sel.includes('Другое')?`<input style="margin-top:8px" placeholder="Какой бренд" value="${E(o[k+'_o'])}" oninput="fs('${x}','${k}_o',this.value)">`:'')}
+return `<label>${l}</label><div style="display:grid;gap:8px">${ls.map((n,i)=>`<label class="pi"><input type="checkbox" ${sel.includes(n)?'checked':''} onchange="fc('${x}','${k}',${i},this.checked)"><b>${E(n)}</b></label>`).join('')}</div>`+((ty=='b'||ty=='o')&&sel.includes('Другое')?`<input style="margin-top:8px" placeholder="${ty=='b'?'Какой бренд':'Что именно'}" value="${E(o[k+'_o'])}" oninput="fs('${x}','${k}_o',this.value)">`:'')}
 function vf(){$('#vf').innerHTML=SV.filter(x=>V.svcs.includes(x)).map(x=>`<div style="margin-top:18px;border-top:1px solid var(--line)"><div class="eyebrow" style="margin-top:12px">${x}</div>${FD[x].map(f=>fld(x,f)).join('')}</div>`).join('')}
 function rbar(k){return `<div class="rt" id="rt-${k}">${[1,2,3,4,5].map(n=>`<button type="button" class="rb${V[k]==n?' on':''}" aria-label="Оценка ${n}" aria-pressed="${V[k]==n}" onclick="rate('${k}',${n})">${n}</button>`).join('')}</div>`}
 function rate(k,n){V[k]=V[k]==n?'':String(n);document.querySelectorAll('#rt-'+k+' .rb').forEach((b,i)=>{const on=V[k]==i+1;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
